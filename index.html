@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="description" content="A lightweight AI assistant for study and gaming.">
+<title>Switch — Study & Game AI</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Switch AI","short_name":"Switch","start_url":".","display":"standalone","background_color":"%23101114","theme_color":"%23101114","description":"Study and gaming AI assistant","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22110%22 fill=%22%23101114%22/%3E%3Cpath d=%22M130 150h252v62H130zm0 150h252v62H130z%22 fill=%22%237c6cff%22/%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#191b21;--panel2:#22252d;--line:#30333d;--text:#f2f2f5;--muted:#a0a3ad;--accent:#8b7cff;--accent2:#6f61e8;--danger:#ff6b78}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{height:100dvh;display:flex;justify-content:center;overflow:hidden}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}
+.app{width:100%;max-width:760px;height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+header{padding:env(safe-area-inset-top) 14px 10px;min-height:65px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-weight:800;letter-spacing:.3px;font-size:18px}.brand span{color:var(--accent)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn,.small-btn{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:8px 11px}
+.icon-btn{font-size:18px;min-width:40px}
+.modebar{padding:10px 14px;border-bottom:1px solid var(--line)}
+.switch{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px}
+.switch button{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:9px;font-weight:700}
+.switch button.active{background:var(--accent);color:white}
+.status{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+.chat{flex:1;overflow:auto;padding:18px 13px 20px;scroll-behavior:smooth}
+.welcome{text-align:center;max-width:440px;margin:12vh auto 0;padding:0 16px}
+.welcome .orb{width:54px;height:54px;margin:0 auto 14px;border-radius:18px;background:linear-gradient(135deg,#9c8cff,#5142bd);display:grid;place-items:center;font-size:25px}
+.welcome h1{font-size:23px;margin:0 0 7px}.welcome p{color:var(--muted);margin:0}
+.message{display:flex;margin:0 0 16px;gap:9px;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.avatar{width:29px;height:29px;flex:0 0 29px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:13px;color:var(--accent)}
+.user .avatar{background:#37305f;color:#fff}
+.bubble{max-width:min(86%,590px);padding:10px 12px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;background:var(--panel);overflow-wrap:anywhere}
+.user .bubble{background:#292448;border-color:#453c75;border-radius:14px 4px 14px 14px}
+.bubble p{margin:0 0 9px}.bubble p:last-child{margin-bottom:0}
+.bubble pre{white-space:pre;overflow:auto;background:#0b0c0f;border:1px solid var(--line);border-radius:9px;padding:11px;font-size:12px}
+.bubble code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#0c0d11;padding:2px 5px;border-radius:5px;font-size:.92em}
+.bubble pre code{padding:0;background:none}.bubble ul{padding-left:20px}.bubble a{color:#b6adff}
+.typing{color:var(--muted);font-size:13px;padding:4px 0}
+.composer-wrap{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.composer{display:flex;gap:8px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:7px}
+.composer textarea{flex:1;resize:none;max-height:120px;min-height:40px;border:0;outline:0;background:transparent;color:var(--text);padding:9px 5px}
+.send{border:0;border-radius:11px;background:var(--accent);font-weight:800;padding:10px 14px;min-width:48px}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:10px;color:var(--muted);text-align:center;margin-top:6px}
+.drawer-backdrop{position:absolute;inset:0;background:#0009;z-index:5;display:none}
+.drawer{position:absolute;z-index:6;right:0;top:0;bottom:0;width:min(88%,360px);background:var(--panel);border-left:1px solid var(--line);padding:calc(18px + env(safe-area-inset-top)) 17px 20px;transform:translateX(105%);transition:transform .22s ease;overflow:auto}
+.drawer.open{transform:translateX(0)}.drawer-backdrop.open{display:block}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.drawer h2{font-size:19px;margin:0}.field{margin:16px 0}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+.field input,.field select{width:100%;background:#101114;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.primary,.danger{width:100%;padding:11px;border:0;border-radius:10px;font-weight:750;margin-top:7px}
+.primary{background:var(--accent);color:white}.danger{background:#3a2027;color:#ff9aa3;border:1px solid #63323c}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.key-state{font-size:12px;color:#8ee0ad;margin-top:7px}
+.toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);background:#292b33;border:1px solid var(--line);padding:9px 13px;border-radius:10px;font-size:12px;display:none;z-index:10;max-width:90%;text-align:center}
+@media(min-width:600px){.chat{padding:24px 22px}.composer-wrap{padding-left:20px;padding-right:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">SWITCH<span>.</span></div>
+  <div class="top-actions">
+    <button class="small-btn" id="clearBtn" title="Clear chat">Clear Chat</button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+  </div>
+</header>
+<div class="modebar">
+  <div class="switch" role="group" aria-label="Assistant mode">
+    <button id="studyBtn" class="active" type="button">📚 Study Mode</button>
+    <button id="gameBtn" type="button">🎮 Game Mode</button>
+  </div>
+  <div class="status" id="modeStatus">Concise tutor · Computer Science, Math & Physics</div>
+</div>
+<main class="chat" id="chat" aria-live="polite">
+  <div class="welcome" id="welcome">
+    <div class="orb">✦</div>
+    <h1 id="welcomeTitle">Ready to learn?</h1>
+    <p id="welcomeText">Ask a question, share a problem, or ask me to quiz you.</p>
+  </div>
+</main>
+<div class="composer-wrap">
+  <div class="composer">
+    <textarea id="prompt" rows="1" placeholder="Message Switch..." aria-label="Message"></textarea>
+    <button class="send" id="sendBtn" aria-label="Send">➤</button>
+  </div>
+  <div class="hint">AI can make mistakes. Check important information.</div>
+</div>
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Settings">
+  <div class="drawer-head"><h2>Settings</h2><button class="icon-btn" id="closeSettings" aria-label="Close settings">✕</button></div>
+  <div class="field">
+    <label for="apiKey">Google Gemini API key</label>
+    <input id="apiKey" type="password" placeholder="Paste your API key" autocomplete="off">
+    <div class="key-state" id="keyState"></div>
+  </div>
+  <button class="primary" id="saveKey">Save API Key</button>
+  <div class="field">
+    <label for="model">Gemini model</label>
+    <select id="model">
+      <option value="gemini-2.5-flash">gemini-2.5-flash (Default)</option>
+      <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+      <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+    </select>
+  </div>
+  <p class="note">Your key and chat history are saved only in this browser's localStorage. Anyone with access to this browser profile may be able to access them. Avoid using this on a shared device. API requests go directly to Google's Gemini API.</p>
+  <button class="danger" id="clearAll">Delete saved key & chat</button>
+</aside>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const KEYS = {api:'switch_gemini_key',model:'switch_gemini_model',mode:'switch_mode',chat:'switch_chat_history'};
+  const prompts = {
+    study: "You are a concise, patient step-by-step tutor for Computer Science, Mathematics, and Physics. Explain clearly in simple language, break solutions into logical steps, and check understanding when useful. Quiz the user when asked. Do not claim certainty when unsure.",
+    game: "You are an expert gaming assistant. Help with game builds, mechanics, walkthroughs, quests, strategies, and troubleshooting. Give practical, accurate, clearly structured advice. Ask which game or platform only when needed."
+  };
+  let mode = localStorage.getItem(KEYS.mode) || 'study';
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(KEYS.chat) || '[]'); if (!Array.isArray(history)) history=[]; } catch (_) { history=[]; }
+
+  function saveHistory(){ localStorage.setItem(KEYS.chat, JSON.stringify(history.slice(-100))); }
+  function toast(message){ const el=$('toast'); el.textContent=message; el.style.display='block'; clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.style.display='none',2600); }
+  function escapeHTML(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // Small safe Markdown renderer: fenced code, inline code, bold, italic, bullets and paragraphs.
+  function markdown(raw){
+    let source=String(raw || '');
+    const blocks=[];
+    source=source.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g,(_,lang,code)=>{
+      const i=blocks.length; blocks.push('<pre><code>'+escapeHTML(code.replace(/\n$/,''))+'</code></pre>'); return '\u0000BLOCK'+i+'\u0000';
+    });
+    source=escapeHTML(source);
+    source=source.replace(/`([^`\n]+)`/g,'<code>$1</code>')
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g,'<em>$1</em>');
+    const lines=source.split('\n'); let out='',inList=false;
+    for(const line of lines){
+      const match=line.match(/^\s*[-*]\s+(.+)/);
+      if(match){ if(!inList){out+='<ul>';inList=true;} out+='<li>'+match[1]+'</li>'; }
+      else { if(inList){out+='</ul>';inList=false;}
+        if(line.trim()) out+='<p>'+line+'</p>';
+      }
+    }
+    if(inList)out+='</ul>';
+    return out.replace(/\u0000BLOCK(\d+)\u0000/g,(_,i)=>blocks[Number(i)]);
+  }
+
+  function addMessage(role,text,save=true){
+    $('welcome')?.remove();
+    const wrap=document.createElement('div'); wrap.className='message '+(role==='user'?'user':'assistant');
+    const avatar=document.createElement('div'); avatar.className='avatar'; avatar.textContent=role==='user'?'Y':'✦';
+    const bubble=document.createElement('div'); bubble.className='bubble'; bubble.innerHTML=markdown(text);
+    wrap.append(avatar,bubble); $('chat').appendChild(wrap); $('chat').scrollTop=$('chat').scrollHeight;
+    if(save){ history.push({role,text}); saveHistory(); }
+  }
+  function renderHistory(){
+    $('chat').innerHTML='';
+    if(!history.length){ $('chat').innerHTML='<div class="welcome" id="welcome"><div class="orb">✦</div><h1 id="welcomeTitle">Ready to learn?</h1><p id="welcomeText">Ask a question, share a problem, or ask me to quiz you.</p></div>'; return; }
+    history.forEach(m=>addMessage(m.role,m.text,false));
+  }
+  function setMode(next){
+    mode=next; localStorage.setItem(KEYS.mode,mode);
+    $('studyBtn').classList.toggle('active',mode==='study'); $('gameBtn').classList.toggle('active',mode==='game');
+    $('modeStatus').textContent=mode==='study'?'Concise tutor · Computer Science, Math & Physics':'Expert gaming help · Builds, mechanics & strategies';
+    $('welcomeTitle').textContent=mode==='study'?'Ready to learn?':'Ready to play smarter?';
+    $('welcomeText').textContent=mode==='study'?'Ask a question, share a problem, or ask me to quiz you.':'Ask about a game, build, quest, mechanic, or strategy.';
+    $('prompt').placeholder=mode==='study'?'Ask a study question...':'Ask about a game...';
+  }
+  function openDrawer(open){ $('drawer').classList.toggle('open',open); $('backdrop').classList.toggle('open',open); }
+  $('settingsBtn').onclick=()=>openDrawer(true); $('closeSettings').onclick=()=>openDrawer(false); $('backdrop').onclick=()=>openDrawer(false);
+  $('studyBtn').onclick=()=>setMode('study'); $('gameBtn').onclick=()=>setMode('game');
+
+  $('apiKey').value=localStorage.getItem(KEYS.api)||'';
+  $('keyState').textContent=localStorage.getItem(KEYS.api)?'✓ API key saved on this device':'No API key saved';
+  $('model').value=localStorage.getItem(KEYS.model)||'gemini-2.5-flash';
+  $('saveKey').onclick=()=>{
+    const key=$('apiKey').value.trim();
+    if(!key){toast('Paste an API key first.');return;}
+    localStorage.setItem(KEYS.api,key); $('keyState').textContent='✓ API key saved on this device'; toast('API key saved.');
+  };
+  $('model').onchange=()=>localStorage.setItem(KEYS.model,$('model').value);
+  $('clearAll').onclick=()=>{
+    if(!confirm('Delete the saved API key and all chat history from this browser?'))return;
+    localStorage.removeItem(KEYS.api);localStorage.removeItem(KEYS.chat);history=[];$('apiKey').value='';$('keyState').textContent='No API key saved';renderHistory();openDrawer(false);toast('Saved key and chat deleted.');
+  };
+  $('clearBtn').onclick=()=>{
+    if(!history.length){toast('Chat is already empty.');return;}
+    if(!confirm('Clear this chat history?'))return;
+    history=[];saveHistory();renderHistory();toast('Chat cleared.');
+  };
+
+  let busy=false;
+  async function send(){
+    const text=$('prompt').value.trim(); if(!text||busy)return;
+    const apiKey=localStorage.getItem(KEYS.api);
+    if(!apiKey){openDrawer(true);toast('Add your Gemini API key in Settings.');return;}
+    const model=localStorage.getItem(KEYS.model)||'gemini-2.5-flash';
+    $('prompt').value='';$('prompt').style.height='40px';
+    addMessage('user',text);
+    const typing=document.createElement('div');typing.className='typing';typing.textContent='Switch is thinking…';$('chat').appendChild(typing);$('chat').scrollTop=$('chat').scrollHeight;
+    busy=true;$('sendBtn').disabled=true;
+    try{
+      const contents=history.slice(0,-1).filter(m=>m.role==='user'||m.role==='model').map(m=>({role:m.role,parts:[{text:m.text}]}));
+      contents.push({role:'user',parts:[{text}]});
+      const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(apiKey),{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({systemInstruction:{parts:[{text:prompts[mode]}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:4096}})
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data?.error?.message||('Gemini API error '+response.status));
+      const answer=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
+      if(!answer)throw new Error(data?.promptFeedback?.blockReason?'The request was blocked by the safety filter.':'No response was returned. Try again.');
+      typing.remove();addMessage('model',answer);
+    }catch(err){
+      typing.remove();addMessage('model','**Error:** '+(err.message||'Something went wrong.')+'\n\nCheck your API key, internet connection, selected model, and API access.');
+    }finally{busy=false;$('sendBtn').disabled=false;$('prompt').focus();}
+  }
+  $('sendBtn').onclick=send;
+  $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+  $('prompt').addEventListener('input',e=>{e.target.style.height='40px';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';});
+  setMode(mode);renderHistory();
+
+  // A real PWA service worker must be a separate same-origin file named sw.js.
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.info('PWA service worker unavailable:',err)));
+  }
+})();
+</script>
+</body>
+</html>
